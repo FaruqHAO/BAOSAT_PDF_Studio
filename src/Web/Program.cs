@@ -48,7 +48,7 @@ app.Use(async (context, next) =>
         context.Response.Headers.CacheControl = "no-store";
     await next();
 });
-app.UseBlazorFrameworkFiles();
+app.MapStaticAssets();
 app.UseStaticFiles();
 app.UseRouting();
 app.UseRateLimiter();
