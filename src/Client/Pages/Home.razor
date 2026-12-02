@@ -1,0 +1,105 @@
+@page "/"
+<PageTitle>BAOSAT PDF Studio</PageTitle>
+
+<header class="topbar">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true">B</span><strong>BAOSAT<span>PDF Studio</span></strong></a>
+    <nav aria-label="Main navigation"><a href="#workspace">Workspace</a><a href="/swagger" target="_blank" rel="noopener">Swagger ↗</a></nav>
+</header>
+
+<main>
+    <section class="hero" aria-labelledby="title">
+        <div class="hero-copy">
+            <h1 id="title">PDF Studio</h1>
+            <p>Convert documents, capture web pages, and edit PDFs in one workspace.</p>
+            <a class="button" href="#workspace">Open workspace <span aria-hidden="true">↓</span></a>
+        </div>
+        <aside class="demo">
+            <div class="paper" aria-hidden="true"><span>BAOSAT</span><strong>Invoice</strong><i></i><i></i><i></i></div>
+            <div>
+                <h2>Sample invoice</h2>
+                <p>Try an HTML-to-PDF conversion.</p>
+                <button type="button" id="demo" class="secondary">Download sample ↓</button>
+                <p id="demo-status" class="status" role="status"></p>
+            </div>
+        </aside>
+    </section>
+
+    <section id="workspace" class="workspace" aria-label="PDF workspace">
+        <form id="operation-form" class="surface">
+            <div class="form-title">
+                <h2>Run an operation</h2>
+                <a href="https://gotenberg.dev/docs/getting-started/routes" target="_blank" rel="noreferrer">Operation docs ↗</a>
+            </div>
+            <div class="columns">
+                <label>Operation
+                    <select id="operation">
+                        @foreach (var group in Operations.All.GroupBy(operation => operation.Group))
+                        {
+                            <optgroup label="@group.Key">
+                                @foreach (var operation in group)
+                                {
+                                    <option value="@operation.Id" data-route="@operation.Route" data-fields="@operation.Fields">@operation.Name</option>
+                                }
+                            </optgroup>
+                        }
+                    </select>
+                </label>
+                <label>Workspace API key
+                    <input id="api-key" type="password" autocomplete="off" required placeholder="Enter your workspace key" />
+                </label>
+            </div>
+            <div class="columns uploads">
+                <label>Input files <input id="files" type="file" multiple /></label>
+                <label>ZIP archives <input id="archives" type="file" multiple accept=".zip,application/zip" /></label>
+            </div>
+            <p id="file-hint" class="hint"></p>
+            <div id="fields" class="columns"></div>
+            <details>
+                <summary>Advanced fields and headers</summary>
+                <div class="columns">
+                    <label>Additional form fields (JSON)
+                        <textarea id="extra-fields" rows="5" placeholder='{"marginTop":"0.5"}'></textarea>
+                    </label>
+                    <label>Gotenberg headers (JSON)
+                        <textarea id="extra-headers" rows="5" placeholder='{"Gotenberg-Output-Filename":"report"}'></textarea>
+                    </label>
+                </div>
+            </details>
+            <div class="actions"><button type="submit" id="submit">Run operation <span aria-hidden="true">→</span></button><p id="status" class="status" role="status"></p></div>
+            <pre id="response" hidden></pre>
+        </form>
+        <aside class="surface panel">
+            <h2>Engine status</h2>
+            <p id="engine-status" class="status" role="status">Checking Gotenberg…</p>
+            <div class="request">
+                <h2>Request endpoint</h2>
+                <code id="endpoint"></code>
+            </div>
+            <a href="/swagger" target="_blank" rel="noopener">Try the API in Swagger ↗</a>
+            <a href="/api-reference">Read the API reference ↗</a>
+        </aside>
+    </section>
+</main>
+<footer><strong>BAOSAT PDF Studio</strong><span>Blazor · ASP.NET Core · Gotenberg</span></footer>
+
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+@code {
+    private IJSObjectReference? module;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        module = await JS.InvokeAsync<IJSObjectReference>("import", "./studio.js");
+        await module.InvokeVoidAsync("initialize");
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (module is not null)
+            await module.DisposeAsync();
+    }
+}

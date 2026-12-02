@@ -1,3 +1,8 @@
 <Solution>
-  <Project Path="BAOSAT_PDF_Studio.csproj" />
+  <Folder Name="/src/">
+    <Project Path="src/Application/Application.csproj" />
+    <Project Path="src/Client/BAOSAT_PDF_Studio.csproj" />
+    <Project Path="src/Infrastructure/Infrastructure.csproj" />
+    <Project Path="src/Web/BaosatPdf.csproj" />
+  </Folder>
 </Solution>

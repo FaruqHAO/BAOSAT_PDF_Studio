@@ -1,0 +1,13 @@
+services:
+  pdf-studio:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    expose:
+      - "8080"
+    environment:
+      Gotenberg__BaseUrl: "${Gotenberg__BaseUrl:-https://pdfapi.baosat.dpdns.org/}"
+      Gotenberg__Username: "${Gotenberg__Username:?Set your existing Gotenberg username}"
+      Gotenberg__Password: "${Gotenberg__Password:?Set your existing Gotenberg password}"
+      Workspace__ApiKey: "${Workspace__ApiKey:-}"

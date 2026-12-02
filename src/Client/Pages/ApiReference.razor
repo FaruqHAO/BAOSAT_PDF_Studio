@@ -1,0 +1,42 @@
+@page "/api-reference"
+<PageTitle>API Reference · BAOSAT PDF Studio</PageTitle>
+
+<header><a class="brand" href="/"><span class="mark" aria-hidden="true">B</span> BAOSAT <span>PDF Studio</span></a><nav><a href="/#workspace">Workspace ↗</a></nav></header>
+<main class="reference">
+    <p class="eyebrow">DEVELOPER DOCUMENTATION</p>
+    <h1>API reference<span>.</span></h1>
+    <p>Call the public sample endpoint or send your own files with an issued workspace key.</p>
+    <section class="panel">
+        <h2>Public endpoints</h2>
+        <ul><li><code>GET /api/health</code> — engine health</li>
+            <li><code>GET /api/operations</code> — supported operation IDs and upstream routes</li>
+            <li><code>POST /api/demo</code> — sample invoice PDF</li></ul>
+    </section>
+    <section class="panel">
+        <h2>Workspace endpoints</h2>
+        <p>Send your issued key in <code>X-Api-Key</code>. Use multipart form data and repeat the <code>files</code> field for multiple files. The Web API forwards the operation’s Gotenberg options, including repeated fields and uploaded assets. Input requests are limited to 25 MiB, including multipart overhead.</p>
+        <ul><li><code>POST /api/workspace/operations/{operation}</code> — process files or a URL</li>
+            <li><code>GET /api/workspace/engine/version</code> — engine version</li>
+            <li><code>GET /api/workspace/engine/debug</code> — diagnostics, when enabled upstream</li></ul>
+        <pre>curl --fail-with-body -H "X-Api-Key: YOUR_WORKSPACE_KEY" \
+  -F "files=&#64;index.html" -F "landscape=false" \
+  https://YOUR-STUDIO-DOMAIN/api/workspace/operations/html-to-pdf \
+  --output output.pdf</pre>
+        <p>HTML uploads use <code>index.html</code> as the entry file. Consult the upstream reference for route-specific fields, response formats, and which stages can be combined.</p>
+        <a href="https://gotenberg.dev/docs/getting-started/routes">Gotenberg route reference ↗</a>
+    </section>
+    <section class="panel">
+        <h2>Operation IDs</h2>
+        @foreach (var group in Operations.All.GroupBy(operation => operation.Group))
+        {
+            <h3>@group.Key</h3>
+            <ul class="catalog">
+                @foreach (var operation in group)
+                {
+                    <li><code>@operation.Id</code></li>
+                }
+            </ul>
+        }
+    </section>
+</main>
+<footer>BAOSAT PDF Studio <span>Developer API</span></footer>
