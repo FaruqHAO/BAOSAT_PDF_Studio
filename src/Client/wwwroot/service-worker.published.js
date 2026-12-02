@@ -57,5 +57,16 @@ async function onFetch(event) {
         cachedResponse = await cache.match(event.request);
     }
 
-    return cachedResponse || fetch(event.request);
+    if (cachedResponse) return cachedResponse;
+
+    try {
+        return await fetch(event.request);
+    } catch (error) {
+        if (event.request.method === 'GET' && url.pathname.startsWith('/css/') && url.searchParams.has('v')) {
+            const cache = await caches.open(cacheName);
+            const stylesheet = await cache.match(event.request, { ignoreSearch: true });
+            if (stylesheet) return stylesheet;
+        }
+        throw error;
+    }
 }
