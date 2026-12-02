@@ -1,86 +1,92 @@
 @page "/"
 <PageTitle>BAOSAT PDF Studio</PageTitle>
 
-<header class="topbar">
-    <a class="brand" href="/"><span class="mark" aria-hidden="true">B</span><strong>BAOSAT<span>PDF Studio</span></strong></a>
-    <nav aria-label="Main navigation"><a href="#workspace">Workspace</a><a href="/swagger" target="_blank" rel="noopener">Swagger ↗</a></nav>
-</header>
+<div class="studio-shell">
+    <aside class="studio-sidebar">
+        <a class="studio-brand" href="/"><span aria-hidden="true">B</span><b>BAOSAT<small>PDF Studio</small></b></a>
+        <nav class="studio-tools" aria-label="PDF tools">
+            <h2>Tools</h2>
+            <button type="button" data-tool="html-to-pdf"><span aria-hidden="true">⌘</span> HTML to PDF</button>
+            <button type="button" data-tool="url-to-pdf"><span aria-hidden="true">◎</span> Webpage to PDF</button>
+            <button type="button" data-tool="office-to-pdf"><span aria-hidden="true">▤</span> Office to PDF</button>
+            <button type="button" data-tool="merge"><span aria-hidden="true">▣</span> Merge PDFs</button>
+            <button type="button" data-tool="split"><span aria-hidden="true">◫</span> Split PDF</button>
+            <a href="#operation">All tools <span aria-hidden="true">↗</span></a>
+        </nav>
+        <div class="studio-sidebar-bottom"><a href="/api-reference">API reference <span aria-hidden="true">↗</span></a></div>
+    </aside>
 
-<main>
-    <section class="hero" aria-labelledby="title">
-        <div class="hero-copy">
-            <h1 id="title">PDF Studio</h1>
-            <p>Convert documents, capture web pages, and edit PDFs in one workspace.</p>
-            <a class="button" href="#workspace">Open workspace <span aria-hidden="true">↓</span></a>
+    <main class="studio-main">
+        <div class="studio-bar">
+            <span>Workspace</span>
+            <div><p id="engine-status" class="engine-status" role="status">Connecting…</p><a href="/swagger" target="_blank" rel="noopener">Swagger ↗</a></div>
         </div>
-        <aside class="demo">
-            <div class="paper" aria-hidden="true"><span>BAOSAT</span><strong>Invoice</strong><i></i><i></i><i></i></div>
-            <div>
-                <h2>Sample invoice</h2>
-                <p>Try an HTML-to-PDF conversion.</p>
-                <button type="button" id="demo" class="secondary">Download sample ↓</button>
-                <p id="demo-status" class="status" role="status"></p>
-            </div>
-        </aside>
-    </section>
+        <header class="studio-heading">
+            <h1>PDF Studio<span>.</span></h1>
+            <p>Convert, capture, and edit documents.</p>
+        </header>
 
-    <section id="workspace" class="workspace" aria-label="PDF workspace">
-        <form id="operation-form" class="surface">
-            <div class="form-title">
-                <h2>Run an operation</h2>
-                <a href="https://gotenberg.dev/docs/getting-started/routes" target="_blank" rel="noreferrer">Operation docs ↗</a>
-            </div>
-            <div class="columns">
-                <label>Operation
-                    <select id="operation">
-                        @foreach (var group in Operations.All.GroupBy(operation => operation.Group))
-                        {
-                            <optgroup label="@group.Key">
-                                @foreach (var operation in group)
-                                {
-                                    <option value="@operation.Id" data-route="@operation.Route" data-fields="@operation.Fields">@operation.Name</option>
-                                }
-                            </optgroup>
-                        }
-                    </select>
-                </label>
-                <label>Workspace API key
-                    <input id="api-key" type="password" autocomplete="off" required placeholder="Enter your workspace key" />
-                </label>
-            </div>
-            <div class="columns uploads">
-                <label>Input files <input id="files" type="file" multiple /></label>
-                <label>ZIP archives <input id="archives" type="file" multiple accept=".zip,application/zip" /></label>
-            </div>
-            <p id="file-hint" class="hint"></p>
-            <div id="fields" class="columns"></div>
-            <details>
-                <summary>Advanced fields and headers</summary>
-                <div class="columns">
-                    <label>Additional form fields (JSON)
-                        <textarea id="extra-fields" rows="5" placeholder='{"marginTop":"0.5"}'></textarea>
+        <div class="studio-grid">
+            <form id="operation-form" class="studio-card studio-form">
+                <div class="studio-card-title"><h2 id="tool-title">HTML to PDF</h2><a href="https://gotenberg.dev/docs/getting-started/routes" target="_blank" rel="noreferrer">Tool docs ↗</a></div>
+                <div class="studio-fields">
+                    <label>Tool
+                        <select id="operation">
+                            @foreach (var group in Operations.All.GroupBy(operation => operation.Group))
+                            {
+                                <optgroup label="@group.Key">
+                                    @foreach (var operation in group)
+                                    {
+                                        <option value="@operation.Id" data-route="@operation.Route" data-fields="@operation.Fields">@operation.Name</option>
+                                    }
+                                </optgroup>
+                            }
+                        </select>
                     </label>
-                    <label>Gotenberg headers (JSON)
-                        <textarea id="extra-headers" rows="5" placeholder='{"Gotenberg-Output-Filename":"report"}'></textarea>
+                    <label>Workspace key
+                        <input id="api-key" type="password" autocomplete="off" required placeholder="Enter your workspace key" />
                     </label>
                 </div>
-            </details>
-            <div class="actions"><button type="submit" id="submit">Run operation <span aria-hidden="true">→</span></button><p id="status" class="status" role="status"></p></div>
-            <pre id="response" hidden></pre>
-        </form>
-        <aside class="surface panel">
-            <h2>Engine status</h2>
-            <p id="engine-status" class="status" role="status">Checking Gotenberg…</p>
-            <div class="request">
-                <h2>Request endpoint</h2>
-                <code id="endpoint"></code>
-            </div>
-            <a href="/swagger" target="_blank" rel="noopener">Try the API in Swagger ↗</a>
-            <a href="/api-reference">Read the API reference ↗</a>
-        </aside>
-    </section>
-</main>
-<footer><strong>BAOSAT PDF Studio</strong><span>Blazor · ASP.NET Core · Gotenberg</span></footer>
+                <label id="drop-zone" class="studio-drop">
+                    <strong class="studio-upload-icon" aria-hidden="true">↑</strong>
+                    <span><b>Choose files</b> or drag them here</span>
+                    <span id="file-selection">No files selected</span>
+                    <input id="files" type="file" multiple aria-describedby="file-hint" />
+                </label>
+                <p id="file-hint" class="studio-hint"></p>
+                <div id="fields" class="studio-fields"></div>
+                <details class="studio-details">
+                    <summary>Advanced options</summary>
+                    <label>ZIP archives <input id="archives" type="file" multiple accept=".zip,application/zip" /></label>
+                    <div class="studio-fields">
+                        <label>Additional fields (JSON)<textarea id="extra-fields" rows="4" placeholder='{"marginTop":"0.5"}'></textarea></label>
+                        <label>Gotenberg headers (JSON)<textarea id="extra-headers" rows="4" placeholder='{"Gotenberg-Output-Filename":"report"}'></textarea></label>
+                    </div>
+                </details>
+                <div class="studio-actions"><button type="submit" id="submit">Run tool <span aria-hidden="true">→</span></button><p id="status" role="status"></p></div>
+                <pre id="response" hidden></pre>
+            </form>
+
+            <aside class="studio-card studio-output" aria-label="PDF sample and output">
+                <div class="studio-card-title"><h2>Sample invoice</h2></div>
+                <div class="studio-preview">
+                    <div class="studio-paper" aria-hidden="true">
+                        <span>BAOSAT</span><strong>Invoice</strong>
+                        <div><i></i><i></i><i></i></div>
+                        <em>QAR 650.00</em>
+                    </div>
+                </div>
+                <div class="studio-output-actions">
+                    <p>Try a conversion without an upload or key.</p>
+                    <button type="button" id="demo">Download sample <span aria-hidden="true">↓</span></button>
+                    <p id="demo-status" role="status"></p>
+                    <a id="result-preview" target="_blank" rel="noopener" hidden>Open generated PDF ↗</a>
+                </div>
+            </aside>
+        </div>
+        <div class="studio-endpoint"><span>Request</span><code id="endpoint"></code></div>
+    </main>
+</div>
 
 @implements IAsyncDisposable
 @inject IJSRuntime JS
@@ -100,6 +106,9 @@
     public async ValueTask DisposeAsync()
     {
         if (module is not null)
+        {
+            await module.InvokeVoidAsync("clearPreview");
             await module.DisposeAsync();
+        }
     }
 }

@@ -1,6 +1,17 @@
 "use strict";
 
 const byId = id => document.getElementById(id);
+let previewUrl;
+
+export function clearPreview() {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = undefined;
+    const link = byId("result-preview");
+    if (link) {
+        link.hidden = true;
+        link.removeAttribute("href");
+    }
+}
 
 function jsonObject(id) {
     const source = byId(id).value.trim();
@@ -43,14 +54,55 @@ async function showResponse(response, status, output, fallback) {
     link.href = url;
     link.download = name;
     link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    if (type.split(";")[0] === "application/pdf") {
+        clearPreview();
+        previewUrl = url;
+        const preview = byId("result-preview");
+        if (preview) {
+            preview.href = url;
+            preview.hidden = false;
+        }
+    } else {
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
     status.textContent += " · Download ready";
 }
 
 export function initialize() {
     const operation = byId("operation");
+    const files = byId("files");
+    const drop = byId("drop-zone");
+    const toolButtons = document.querySelectorAll("[data-tool]");
+    const updateFileList = () => {
+        byId("file-selection").textContent = Array.from(files.files, file => file.name).join(", ") || "No files selected";
+    };
+    files.addEventListener("change", updateFileList);
+    drop.addEventListener("dragover", event => {
+        event.preventDefault();
+        drop.classList.add("is-dragging");
+    });
+    drop.addEventListener("dragleave", () => drop.classList.remove("is-dragging"));
+    drop.addEventListener("drop", event => {
+        event.preventDefault();
+        drop.classList.remove("is-dragging");
+        if (event.dataTransfer.files.length) {
+            files.files = event.dataTransfer.files;
+            updateFileList();
+        }
+    });
+    for (const button of toolButtons) {
+        button.addEventListener("click", () => {
+            operation.value = button.dataset.tool;
+            updateOperation();
+            operation.focus();
+        });
+    }
     const updateOperation = () => {
         const selected = operation.selectedOptions[0];
+        byId("tool-title").textContent = selected.textContent;
+        for (const button of toolButtons) {
+            button.setAttribute("aria-pressed", String(button.dataset.tool === selected.value));
+        }
         byId("endpoint").textContent = `POST /api/workspace/operations/${selected.value}`;
         byId("file-hint").textContent = /\/(html|markdown)$/.test(selected.dataset.route)
             ? "Upload index.html as the entry file. Add any assets or Markdown files to the same request."
@@ -128,9 +180,13 @@ export function initialize() {
 
     fetch("/api/health").then(async response => {
         const value = await response.json();
-        byId("engine-status").textContent = response.ok && value.status === "up"
-            ? "● Online" : `Unavailable · HTTP ${response.status}`;
+        const engine = byId("engine-status");
+        if (!engine) return;
+        const online = response.ok && value.status === "up";
+        engine.dataset.online = String(online);
+        engine.textContent = online ? "● Engine online" : `Engine unavailable · HTTP ${response.status}`;
     }).catch(() => {
-        byId("engine-status").textContent = "Status unavailable";
+        const engine = byId("engine-status");
+        if (engine) engine.textContent = "Engine status unavailable";
     });
 }
